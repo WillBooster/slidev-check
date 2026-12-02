@@ -72,5 +72,8 @@
   "peerDependencies": {
     "@slidev/cli": "^52.0.0 || ^53.0.0",
     "playwright-chromium": "^1.10.0"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.0"
   }
 }
