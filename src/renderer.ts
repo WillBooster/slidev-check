@@ -1,8 +1,8 @@
 import fs from 'node:fs';
-import path from 'node:path';
 
 import { createServer, parser, resolveOptions } from '@slidev/cli';
 import { raceWithTimeout } from '@willbooster/shared-lib';
+import { resolve } from 'pathe';
 import { type Browser, chromium, type Page } from 'playwright-chromium';
 import { z } from 'zod';
 
@@ -59,11 +59,9 @@ const ignoresSchema = z.record(z.string(), z.string().trim().min(1, 'Give the re
  * imported files, or later slides) can fail the check.
  */
 export async function isExcludedDeck(entry: string): Promise<boolean> {
-  // Slidev's `resolveOptions` appends `.md` to a bare name that does not exist and then resolves the path lexically;
-  // it also reports a missing entry.
-  const file = path.resolve(
-    fs.existsSync(entry) || entry.endsWith('.md') || /[/\\]/.test(entry) ? entry : `${entry}.md`
-  );
+  // Slidev's `resolveOptions` appends `.md` to a bare name that does not exist and then resolves the path with
+  // `pathe`; it also reports a missing entry.
+  const file = resolve(fs.existsSync(entry) || entry.endsWith('.md') || /[/\\]/.test(entry) ? entry : `${entry}.md`);
   if (!fs.existsSync(file)) return false;
   const markdown = await fs.promises.readFile(file, 'utf8');
   const { slides } = await parser.parse(markdown, file, undefined, { noParseYAML: true });
