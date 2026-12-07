@@ -33,8 +33,8 @@ export interface ResolvedDeck {
   height: number;
   /** Rules shipped by the deck's theme. */
   themeRules: readonly Rule[];
-  /** Rule settings from the `slidevCheck` key of the deck's headmatter. */
-  settings: Partial<Record<string, RuleSetting>>;
+  /** Rule settings from the `slidevCheck` key of the deck's headmatter; `'off'` excludes the deck from checking. */
+  settings: Partial<Record<string, RuleSetting>> | 'off';
 }
 
 export interface RenderedDeck {
@@ -43,10 +43,13 @@ export interface RenderedDeck {
 }
 
 const severitySchema = z.enum(['error', 'warn', 'off']);
-const headmatterSettingsSchema = z.record(
-  z.string(),
-  z.union([severitySchema, z.tuple([severitySchema, z.record(z.string(), z.unknown())]).readonly()])
-);
+const headmatterSettingsSchema = z.union([
+  z.literal('off'),
+  z.record(
+    z.string(),
+    z.union([severitySchema, z.tuple([severitySchema, z.record(z.string(), z.unknown())]).readonly()])
+  ),
+]);
 const defaultsSchema = z.object({ zoom: z.unknown() });
 const ignoresSchema = z.record(z.string(), z.string().trim().min(1, 'Give the reason for ignoring the rule.'));
 
@@ -55,6 +58,7 @@ export async function resolveDeck(options: RenderOptions): Promise<ResolvedDeck>
   debug('resolveOptions');
   const resolved = await resolveOptions({ entry: options.entry, theme: options.theme }, 'export');
   const width = resolved.data.config.canvasWidth;
+  const settings = headmatterSettingsSchema.parse(resolved.data.headmatter['slidevCheck'] ?? {});
   return {
     options: resolved,
     slides: resolved.data.slides.map((slide, index) => ({
@@ -74,8 +78,8 @@ export async function resolveDeck(options: RenderOptions): Promise<ResolvedDeck>
     })),
     width,
     height: Math.round(width / resolved.data.config.aspectRatio),
-    themeRules: await loadThemeRules(resolved.themeRoots[0]),
-    settings: headmatterSettingsSchema.parse(resolved.data.headmatter['slidevCheck'] ?? {}),
+    themeRules: settings === 'off' ? [] : await loadThemeRules(resolved.themeRoots[0]),
+    settings,
   };
 }
 

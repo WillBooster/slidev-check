@@ -37,6 +37,7 @@ export async function check(options: CheckOptions): Promise<Violation[]> {
 
 export async function checkWithRules(options: CheckOptions): Promise<CheckResult> {
   const deck = await resolveDeck(options);
+  if (deck.settings === 'off') return { violations: [], rules: [] };
   const rules = [...allRules, ...deck.themeRules, ...(options.rules ?? [])];
   const enabled = enabledRules(rules, { ...deck.settings, ...options.settings });
   validateIgnores(deck, rules);
