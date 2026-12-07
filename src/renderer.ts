@@ -58,8 +58,11 @@ const ignoresSchema = z.record(z.string(), z.string().trim().min(1, 'Give the re
  * imported files, or later slides) can fail the check.
  */
 export async function isExcludedDeck(entry: string): Promise<boolean> {
-  const markdown = await fs.promises.readFile(entry, 'utf8');
-  const { slides } = await parser.parse(markdown, entry, undefined, { noParseYAML: true });
+  // Slidev's `resolveOptions` appends `.md` to a bare name that does not exist; it also reports a missing entry.
+  const file = fs.existsSync(entry) || entry.endsWith('.md') || /[/\\]/.test(entry) ? entry : `${entry}.md`;
+  if (!fs.existsSync(file)) return false;
+  const markdown = await fs.promises.readFile(file, 'utf8');
+  const { slides } = await parser.parse(markdown, file, undefined, { noParseYAML: true });
   const first = slides[0];
   return first !== undefined && parser.parseSlide(first.raw).frontmatter['slidevCheck'] === 'off';
 }
