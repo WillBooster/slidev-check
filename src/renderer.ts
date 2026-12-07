@@ -1,5 +1,8 @@
-import { createServer, resolveOptions } from '@slidev/cli';
+import fs from 'node:fs';
+
+import { createServer, parser, resolveOptions } from '@slidev/cli';
 import { raceWithTimeout } from '@willbooster/shared-lib';
+import { resolve } from 'pathe';
 import { type Browser, chromium, type Page } from 'playwright-chromium';
 import { z } from 'zod';
 
@@ -49,6 +52,22 @@ const headmatterSettingsSchema = z.record(
 );
 const defaultsSchema = z.object({ zoom: z.unknown() });
 const ignoresSchema = z.record(z.string(), z.string().trim().min(1, 'Give the reason for ignoring the rule.'));
+
+/**
+ * Whether the entry's headmatter sets `slidevCheck: off`. Slidev's parser splits the entry file without converting any
+ * YAML, and only the first slide's is then converted, so that nothing else of an excluded deck (its theme, addons,
+ * imported files, or later slides) can fail the check.
+ */
+export async function isExcludedDeck(entry: string): Promise<boolean> {
+  // Slidev's `resolveOptions` appends `.md` to a bare name that does not exist and then resolves the path with
+  // `pathe`; it also reports a missing entry.
+  const file = resolve(fs.existsSync(entry) || entry.endsWith('.md') || /[/\\]/.test(entry) ? entry : `${entry}.md`);
+  if (!fs.existsSync(file)) return false;
+  const markdown = await fs.promises.readFile(file, 'utf8');
+  const { slides } = await parser.parse(markdown, file, undefined, { noParseYAML: true });
+  const first = slides[0];
+  return first !== undefined && parser.parseSlide(first.raw).frontmatter['slidevCheck'] === 'off';
+}
 
 /** Parses the deck and loads its theme's rules without starting anything. */
 export async function resolveDeck(options: RenderOptions): Promise<ResolvedDeck> {

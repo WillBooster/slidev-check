@@ -40,6 +40,12 @@ describe('cli', () => {
     expect(json.stdout).toBe('');
   }, 180_000);
 
+  test('reports nothing for a deck whose headmatter sets slidevCheck to off', async () => {
+    const { exitCode, stdout } = await runCli(fixture('excluded.md'));
+    expect(stdout).toBe('');
+    expect(exitCode).toBe(0);
+  }, 180_000);
+
   test('warns on rendered content limits without counting hidden text, ruby annotations, or inline markup twice', async () => {
     const { exitCode, violations } = await runCliJson(fixture('contentLimits.md'));
     expect(exitCode).toBe(0);

@@ -1,5 +1,12 @@
 import { debug } from './debug.ts';
-import { renderDeck, type RenderedDeck, type RenderOptions, type ResolvedDeck, resolveDeck } from './renderer.ts';
+import {
+  isExcludedDeck,
+  renderDeck,
+  type RenderedDeck,
+  type RenderOptions,
+  type ResolvedDeck,
+  resolveDeck,
+} from './renderer.ts';
 import { allRules } from './rules/index.ts';
 import type { DeckSlide, Rule, RuleSetting, Severity, Violation } from './types.ts';
 
@@ -28,7 +35,9 @@ interface EnabledRule {
 
 /**
  * Renders the deck and returns the violations of the built-in rules, the theme's rules, and
- * `options.rules`, sorted by slide and then by rule order.
+ * `options.rules`, sorted by slide and then by rule order. A deck whose headmatter sets
+ * `slidevCheck: off` is neither rendered nor checked: no violation is returned, whatever
+ * `options.rules` and `options.settings` are.
  */
 export async function check(options: CheckOptions): Promise<Violation[]> {
   const { violations } = await checkWithRules(options);
@@ -36,6 +45,7 @@ export async function check(options: CheckOptions): Promise<Violation[]> {
 }
 
 export async function checkWithRules(options: CheckOptions): Promise<CheckResult> {
+  if (await isExcludedDeck(options.entry)) return { violations: [], rules: [] };
   const deck = await resolveDeck(options);
   const rules = [...allRules, ...deck.themeRules, ...(options.rules ?? [])];
   const enabled = enabledRules(rules, { ...deck.settings, ...options.settings });
