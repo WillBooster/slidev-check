@@ -1,4 +1,6 @@
-import { createServer, resolveOptions } from '@slidev/cli';
+import fs from 'node:fs';
+
+import { createServer, parser, resolveOptions } from '@slidev/cli';
 import { raceWithTimeout } from '@willbooster/shared-lib';
 import { type Browser, chromium, type Page } from 'playwright-chromium';
 import { z } from 'zod';
@@ -33,8 +35,8 @@ export interface ResolvedDeck {
   height: number;
   /** Rules shipped by the deck's theme. */
   themeRules: readonly Rule[];
-  /** Rule settings from the `slidevCheck` key of the deck's headmatter; `'off'` excludes the deck from checking. */
-  settings: Partial<Record<string, RuleSetting>> | 'off';
+  /** Rule settings from the `slidevCheck` key of the deck's headmatter. */
+  settings: Partial<Record<string, RuleSetting>>;
 }
 
 export interface RenderedDeck {
@@ -43,22 +45,27 @@ export interface RenderedDeck {
 }
 
 const severitySchema = z.enum(['error', 'warn', 'off']);
-const headmatterSettingsSchema = z.union([
-  z.literal('off'),
-  z.record(
-    z.string(),
-    z.union([severitySchema, z.tuple([severitySchema, z.record(z.string(), z.unknown())]).readonly()])
-  ),
-]);
+const headmatterSettingsSchema = z.record(
+  z.string(),
+  z.union([severitySchema, z.tuple([severitySchema, z.record(z.string(), z.unknown())]).readonly()])
+);
 const defaultsSchema = z.object({ zoom: z.unknown() });
 const ignoresSchema = z.record(z.string(), z.string().trim().min(1, 'Give the reason for ignoring the rule.'));
+
+/**
+ * Whether the entry's headmatter sets `slidevCheck: off`. Only the entry file is parsed, so that nothing else of an
+ * excluded deck (its theme, addons, imported files, or slide frontmatter) can fail the check.
+ */
+export async function isExcludedDeck(entry: string): Promise<boolean> {
+  const { slides } = await parser.parse(await fs.promises.readFile(entry, 'utf8'), entry);
+  return slides[0]?.frontmatter['slidevCheck'] === 'off';
+}
 
 /** Parses the deck and loads its theme's rules without starting anything. */
 export async function resolveDeck(options: RenderOptions): Promise<ResolvedDeck> {
   debug('resolveOptions');
   const resolved = await resolveOptions({ entry: options.entry, theme: options.theme }, 'export');
   const width = resolved.data.config.canvasWidth;
-  const settings = headmatterSettingsSchema.parse(resolved.data.headmatter['slidevCheck'] ?? {});
   return {
     options: resolved,
     slides: resolved.data.slides.map((slide, index) => ({
@@ -78,8 +85,8 @@ export async function resolveDeck(options: RenderOptions): Promise<ResolvedDeck>
     })),
     width,
     height: Math.round(width / resolved.data.config.aspectRatio),
-    themeRules: settings === 'off' ? [] : await loadThemeRules(resolved.themeRoots[0]),
-    settings,
+    themeRules: await loadThemeRules(resolved.themeRoots[0]),
+    settings: headmatterSettingsSchema.parse(resolved.data.headmatter['slidevCheck'] ?? {}),
   };
 }
 

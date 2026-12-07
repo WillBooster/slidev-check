@@ -1,5 +1,5 @@
 ---
-theme: default
+theme: not-installed
 slidevCheck: off
 ---
 
@@ -8,3 +8,10 @@ slidevCheck: off
 <div class="text-4xl">
 <p v-for="i in 12" :key="i">Line {{ i }} of far too much content for one slide</p>
 </div>
+
+---
+slidevCheckIgnore:
+  no-overflow: ' '
+---
+
+# Unfinished ignore reason

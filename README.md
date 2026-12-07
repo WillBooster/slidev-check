@@ -51,7 +51,7 @@ slidevCheck:
 
 A setting passed to `check()` (`settings`) replaces the headmatter's setting of the same rule. A rule id that no rule has is an error.
 
-`slidevCheck: off` excludes the whole deck: it is not rendered, no rule runs (including the theme's rules and those passed to `check()`), and the check succeeds with no output:
+`slidevCheck: off` excludes the whole deck: only the headmatter of the entry file is read, so the deck is not rendered, its theme is not resolved, no rule runs (including the theme's rules and those passed to `check()`), and the check succeeds without a violation:
 
 ```yaml
 ---
