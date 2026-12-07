@@ -10,6 +10,7 @@ slidevCheck: off
 </div>
 
 ---
+layout: *undefinedAlias
 slidevCheckIgnore:
   no-overflow: ' '
 ---
