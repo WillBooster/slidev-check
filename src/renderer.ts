@@ -53,19 +53,15 @@ const defaultsSchema = z.object({ zoom: z.unknown() });
 const ignoresSchema = z.record(z.string(), z.string().trim().min(1, 'Give the reason for ignoring the rule.'));
 
 /**
- * Whether the entry's headmatter sets `slidevCheck: off`. Only the entry file's text up to the end of its headmatter
- * is parsed, so that nothing else of an excluded deck (its theme, addons, imported files, or later slides) can fail
- * the check.
+ * Whether the entry's headmatter sets `slidevCheck: off`. Slidev's parser splits the entry file without converting any
+ * YAML, and only the first slide's is then converted, so that nothing else of an excluded deck (its theme, addons,
+ * imported files, or later slides) can fail the check.
  */
 export async function isExcludedDeck(entry: string): Promise<boolean> {
   const markdown = await fs.promises.readFile(entry, 'utf8');
-  const lines = markdown.split('\n');
-  const headmatterEnd = lines.findIndex((line, index) => index > 0 && line.trimEnd() === '---');
-  const { slides } = await parser.parse(
-    lines.slice(0, headmatterEnd === -1 ? undefined : headmatterEnd + 1).join('\n'),
-    entry
-  );
-  return slides[0]?.frontmatter['slidevCheck'] === 'off';
+  const { slides } = await parser.parse(markdown, entry, undefined, { noParseYAML: true });
+  const first = slides[0];
+  return first !== undefined && parser.parseSlide(first.raw).frontmatter['slidevCheck'] === 'off';
 }
 
 /** Parses the deck and loads its theme's rules without starting anything. */
