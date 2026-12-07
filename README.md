@@ -49,7 +49,7 @@ slidevCheck:
 ---
 ```
 
-A setting passed to `check()` (`settings`) replaces the headmatter's setting of the same rule. A rule id that no rule has is an error.
+A setting passed to `check()` (`settings`) replaces the headmatter's setting of the same rule. A rule id that no rule has is an error, unless the deck is excluded as described below.
 
 `slidevCheck: off` excludes the whole deck: the deck is not rendered, its theme and addons are not resolved, the frontmatter of its other slides is not interpreted, no rule runs (including the theme's rules and those passed to `check()`), rule ids and settings are not validated, and the check succeeds without a violation:
 
@@ -120,7 +120,7 @@ function findTodos(containerSelector: string): SlideFinding[] {
 export default [noTodo] satisfies Rule[];
 ```
 
-`settings` of the `check` API overrides settings by `id`. A bare severity keeps the rule's default options; a `[severity, options]` pair merges the options over them. A duplicate `id`, or a setting for an unknown `id`, fails the check before the deck is rendered.
+`settings` of the `check` API overrides settings by `id`. A bare severity keeps the rule's default options; a `[severity, options]` pair merges the options over them. For a deck that is not excluded with `slidevCheck: off`, a duplicate `id`, or a setting for an unknown `id`, fails the check before the deck is rendered.
 
 ## Content guidelines
 
