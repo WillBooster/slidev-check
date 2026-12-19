@@ -62,7 +62,7 @@
     "@tsconfig/bun": "1.0.12",
     "@types/bun": "1.4.5",
     "@willbooster/oxlint-config": "1.4.9",
-    "@willbooster/wb": "24.4.3",
+    "@willbooster/wb": "24.4.4",
     "lefthook": "2.3.2",
     "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
