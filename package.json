@@ -67,7 +67,7 @@
     "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
     "playwright-chromium": "1.65.2",
-    "semantic-release": "26.0.1"
+    "semantic-release": "26.0.2"
   },
   "peerDependencies": {
     "@slidev/cli": "^52.0.0 || ^53.0.0",
