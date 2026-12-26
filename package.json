@@ -64,8 +64,8 @@
     "@willbooster/oxlint-config": "1.4.9",
     "@willbooster/wb": "24.6.0",
     "lefthook": "2.3.2",
-    "oxlint": "1.97.0",
-    "oxlint-tsgolint": "7.0.2009",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000",
     "playwright-chromium": "1.66.0",
     "semantic-release": "26.0.2"
   },
