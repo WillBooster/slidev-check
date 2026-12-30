@@ -40,6 +40,17 @@ describe('cli', () => {
     expect(json.stdout).toBe('');
   }, 180_000);
 
+  // The rules run in the browser as the source text of their functions, which a build can break.
+  test('reports the same problems when built', async () => {
+    const root = path.join(import.meta.dirname, '../..');
+    const build = Bun.spawnSync(['bun', 'run', 'build'], { cwd: root, stdout: 'pipe', stderr: 'pipe' });
+    expect(build.exitCode).toBe(0);
+    const built = Bun.spawnSync([path.join(root, 'dist/cli.js'), '--json', fixture('overflow.md')]);
+    const source = await runCli(fixture('overflow.md'), '--json');
+    expect({ exitCode: built.exitCode, stdout: built.stdout.toString() }).toEqual(source);
+    expect(built.exitCode).toBe(1);
+  }, 180_000);
+
   test('reports nothing for a deck whose headmatter sets slidevCheck to off', async () => {
     const { exitCode, stdout } = await runCli(fixture('excluded.md'));
     expect(stdout).toBe('');
