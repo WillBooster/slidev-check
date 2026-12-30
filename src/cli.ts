@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import path from 'node:path';
-import { parseArgs } from 'node:util';
 
+import { defineCommand, parseOrExit } from '@willbooster/args';
 import { getErrorMessage } from '@willbooster/shared-lib';
 
 import { checkWithRules } from './check.ts';
@@ -9,58 +9,57 @@ import { applyFixes } from './fix.ts';
 import { formatViolations } from './report.ts';
 import { allRules } from './rules/index.ts';
 
-const HELP = `Usage: slidev-check [options] <slides.md>
-
-Renders the slides with Slidev and reports layout problems. Prints nothing when no problem is found.
-
-Options:
-  -t, --theme <name>     Override the theme
-  --wait <ms>            Extra time to wait before checking (default: 0)
-  --timeout <ms>         Timeout for rendering (default: 30000)
-  --max-warnings <n>     Exit with 1 when more than n warnings are found (default: no limit)
-  --fix                  Rewrite the slides with the fixes suggested by rules (e.g. the zoom of optimal-zoom)
-  --json                 Print violations as JSON (with --fix: { fixed, violations })
-  -h, --help             Show this help
-
-Rules:
+const command = defineCommand({
+  name: 'slidev-check',
+  description: 'Renders the slides with Slidev and reports layout problems. Prints nothing when no problem is found.',
+  positionals: { slides: { type: 'string', required: true, description: 'Slidev deck to check, e.g. slides.md' } },
+  options: {
+    theme: { type: 'string', alias: 't', placeholder: 'name', description: 'Override the theme' },
+    wait: { type: 'number', default: 0, placeholder: 'ms', description: 'Extra time to wait before checking' },
+    timeout: { type: 'number', default: 30_000, placeholder: 'ms', description: 'Timeout for rendering' },
+    maxWarnings: {
+      type: 'number',
+      placeholder: 'n',
+      description: 'Exit with 1 when more than n warnings are found (default: no limit)',
+    },
+    fix: {
+      type: 'boolean',
+      description: 'Rewrite the slides with the fixes suggested by rules (e.g. the zoom of optimal-zoom)',
+    },
+    json: {
+      type: 'boolean',
+      description: 'Print violations as JSON (with --fix: { fixed, violations })',
+    },
+  },
+  epilogue: `Rules:
 ${allRules.map((rule) => `  ${rule.id.padEnd(22)}${rule.description}`).join('\n')}
 
-Rules shipped by the deck's theme (the \`./slidev-check\` export of its package) run too.
-`;
-
-const { values, positionals } = parseArgs({
-  args: process.argv.slice(2),
-  allowPositionals: true,
-  options: {
-    theme: { type: 'string', short: 't' },
-    wait: { type: 'string', default: '0' },
-    timeout: { type: 'string', default: '30000' },
-    'max-warnings': { type: 'string' },
-    fix: { type: 'boolean', default: false },
-    json: { type: 'boolean', default: false },
-    help: { type: 'boolean', short: 'h', default: false },
+Rules shipped by the deck's theme (the \`./slidev-check\` export of its package) run too.`,
+  check({ slides, wait, timeout, maxWarnings }) {
+    if (!slides) throw new Error('the path of the slides is empty');
+    if (wait < 0 || timeout < 0) throw new Error('--wait and --timeout take a non-negative number');
+    if (maxWarnings !== undefined && (!Number.isInteger(maxWarnings) || maxWarnings < 0)) {
+      throw new Error('--max-warnings takes a non-negative integer');
+    }
+  },
+  onUsageError(error) {
+    // 1 means that the check found problems.
+    error.exitCode = 2;
   },
 });
-
-const entry = positionals[0];
-const maxWarnings = values['max-warnings'] === undefined ? undefined : Number(values['max-warnings']);
-const validMaxWarnings = maxWarnings === undefined || (Number.isInteger(maxWarnings) && maxWarnings >= 0);
-if (values.help || !entry || !validMaxWarnings) {
-  process.stdout.write(HELP);
-  process.exit(values.help ? 0 : 2);
-}
+const args = parseOrExit(command);
 
 try {
   const startedAt = performance.now();
   const options = {
-    entry: path.resolve(entry),
-    theme: values.theme,
-    wait: Number(values.wait),
-    timeout: Number(values.timeout),
+    entry: path.resolve(args.slides),
+    theme: args.theme,
+    wait: args.wait,
+    timeout: args.timeout,
   };
   let { violations, rules } = await checkWithRules(options);
   let fixed = 0;
-  if (values.fix) {
+  if (args.fix) {
     fixed = applyFixes(violations);
     // A fix changes the rendered deck, so the remaining violations are collected from a fresh render;
     // a fix that was skipped means the file changed underneath too.
@@ -78,14 +77,13 @@ try {
   }
   // With --fix, the JSON also says how many problems were rewritten, so that a run that fixed
   // everything can be told apart from one that found nothing.
-  const report = values.json
-    ? JSON.stringify(values.fix ? { fixed, violations } : violations, undefined, 2)
+  const report = args.json
+    ? JSON.stringify(args.fix ? { fixed, violations } : violations, undefined, 2)
     : formatViolations(violations, { durationMs: performance.now() - startedAt, ruleCount: rules.length, fixed });
   // A clean run prints nothing, except that `--fix --json` always reports the number of fixes.
-  if (report && (violations.length > 0 || fixed > 0 || (values.fix && values.json)))
-    process.stdout.write(`${report}\n`);
+  if (report && (violations.length > 0 || fixed > 0 || (args.fix && args.json))) process.stdout.write(`${report}\n`);
   const warnings = violations.filter((v) => v.severity === 'warn').length;
-  process.exit(violations.some((v) => v.severity === 'error') || warnings > (maxWarnings ?? Infinity) ? 1 : 0);
+  process.exit(violations.some((v) => v.severity === 'error') || warnings > (args.maxWarnings ?? Infinity) ? 1 : 0);
 } catch (error) {
   process.stderr.write(`slidev-check: ${getErrorMessage(error)}\n`);
   process.exit(2);

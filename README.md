@@ -24,7 +24,7 @@ bunx slidev-check slides.md
 
 The deck is rendered with the `@slidev/cli` and theme installed in _your_ project, so the checked output matches what `slidev` itself shows.
 
-Nothing is printed when no rule is violated. Otherwise each violation is reported with its location, cause, and a `help:` suggestion, and the exit code is `1` if any errors are found. Warnings alone keep exit code `0` unless they exceed `--max-warnings <n>`, so `--max-warnings 0` makes every warning fail the check:
+Nothing is printed when no rule is violated. Otherwise each violation is reported with its location, cause, and a `help:` suggestion, and the exit code is `1` if any errors are found. Warnings alone keep exit code `0` unless they exceed `--max-warnings <n>`, so `--max-warnings 0` makes every warning fail the check. A wrong command line gives exit code `2`:
 
 ```
 3: error no-overflow: Element `<div.absolute>wide` overflows the slide by 220px at the right. help: Consider splitting the content into multiple slides.

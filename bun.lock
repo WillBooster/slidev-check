@@ -5,6 +5,7 @@
     "": {
       "name": "slidev-check",
       "dependencies": {
+        "@willbooster/args": "1.1.1",
         "@willbooster/shared-lib": "12.4.1",
         "pathe": "2.0.3",
         "picocolors": "1.1.1",
@@ -661,6 +662,8 @@
     "@vueuse/motion": ["@vueuse/motion@3.0.3", "", { "dependencies": { "@vueuse/core": "^13.0.0", "@vueuse/shared": "^13.0.0", "defu": "^6.1.4", "framesync": "^6.1.2", "popmotion": "^11.0.5", "style-value-types": "^5.1.2" }, "optionalDependencies": { "@nuxt/kit": "^3.13.0" }, "peerDependencies": { "vue": ">=3.0.0" } }, "sha512-4B+ITsxCI9cojikvrpaJcLXyq0spj3sdlzXjzesWdMRd99hhtFI6OJ/1JsqwtF73YooLe0hUn/xDR6qCtmn5GQ=="],
 
     "@vueuse/shared": ["@vueuse/shared@15.1.0", "", { "peerDependencies": { "vue": "^3.5.0" } }, "sha512-JAbQLO+vOULt8MPR4oRbvstBuztTTMIX4LOfCGeBvp9JSgj5OppZDing3gKDrmlyUQvYYFSPIX4dxkfJgdsxWQ=="],
+
+    "@willbooster/args": ["@willbooster/args@1.1.1", "", {}, "sha512-13O0nZnFLlyRZdxDxfq6MwjB9Uds50yBGX5qeTy3VCTN8/FPimWqXoGkbsVeFZ2jW2r0K/wuSQNN6XB58FCIZg=="],
 
     "@willbooster/jsonc": ["@willbooster/jsonc@1.1.1", "", {}, "sha512-zKhJFHrlRX8+CuNuCtB0FXCQlzdF/4MbA/HUhgcaBjEsKHxR4QaiSSgBvS3M0Biw1PdJdrUQ+tG5/uyIh3jNtw=="],
 
