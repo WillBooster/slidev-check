@@ -47,6 +47,7 @@
     "verify-full": "bun wb verify --full"
   },
   "dependencies": {
+    "@willbooster/args": "1.1.1",
     "@willbooster/shared-lib": "12.4.1",
     "pathe": "2.0.3",
     "picocolors": "1.1.1",
