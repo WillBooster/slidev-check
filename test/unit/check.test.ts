@@ -60,7 +60,9 @@ describe('cli', () => {
     fs.writeFileSync(deck, Array.from({ length: 8 }, () => slide).join('\n\n---\n\n'));
     try {
       const cliPath = path.join(import.meta.dirname, '../../src/cli.ts');
-      const proc = Bun.spawn(['sh', '-c', 'bun "$1" --json "$2" | (sleep 1; cat)', 'sh', cliPath, deck], {
+      // Pauses after the first byte, so that the pipe fills up however long the rendering takes.
+      const pipeline = 'bun "$1" --json "$2" | (dd bs=1 count=1 2>/dev/null; sleep 1; cat)';
+      const proc = Bun.spawn(['sh', '-c', pipeline, 'sh', cliPath, deck], {
         stdout: 'pipe',
         stderr: 'pipe',
       });
