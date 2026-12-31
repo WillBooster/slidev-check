@@ -51,6 +51,29 @@ describe('cli', () => {
     expect(built.exitCode).toBe(1);
   }, 180_000);
 
+  test('writes a report larger than a pipe buffer completely to a slow reader', async () => {
+    const deck = fixture(`large-report-${randomUUID()}.md`);
+    const slide = Array.from(
+      { length: 45 },
+      (_, index) => `<p style="position: absolute; top: ${index}0px; width: 3000px">Overflowing paragraph ${index}</p>`
+    ).join('\n');
+    fs.writeFileSync(deck, Array.from({ length: 8 }, () => slide).join('\n\n---\n\n'));
+    try {
+      const cliPath = path.join(import.meta.dirname, '../../src/cli.ts');
+      // Pauses after the first byte, so that the pipe fills up however long the rendering takes.
+      const pipeline = 'bun "$1" --json "$2" | (dd bs=1 count=1 2>/dev/null; sleep 1; cat)';
+      const proc = Bun.spawn(['sh', '-c', pipeline, 'sh', cliPath, deck], {
+        stdout: 'pipe',
+        stderr: 'pipe',
+      });
+      const stdout = await new Response(proc.stdout).text();
+      expect(stdout.length).toBeGreaterThan(200_000);
+      expect((JSON.parse(stdout) as Violation[]).at(-1)?.slide.no).toBe(8);
+    } finally {
+      fs.rmSync(deck, { force: true });
+    }
+  }, 180_000);
+
   test('reports nothing for a deck whose headmatter sets slidevCheck to off', async () => {
     const { exitCode, stdout } = await runCli(fixture('excluded.md'));
     expect(stdout).toBe('');
