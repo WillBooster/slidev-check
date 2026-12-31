@@ -81,7 +81,14 @@ try {
     ? JSON.stringify(args.fix ? { fixed, violations } : violations, undefined, 2)
     : formatViolations(violations, { durationMs: performance.now() - startedAt, ruleCount: rules.length, fixed });
   // A clean run prints nothing, except that `--fix --json` always reports the number of fixes.
-  if (report && (violations.length > 0 || fixed > 0 || (args.fix && args.json))) process.stdout.write(`${report}\n`);
+  if (report && (violations.length > 0 || fixed > 0 || (args.fix && args.json))) {
+    // `process.exit` drops what a pipe has not taken yet, and it takes only about 64 KB at once.
+    await new Promise<void>((resolve) => {
+      process.stdout.write(`${report}\n`, () => {
+        resolve();
+      });
+    });
+  }
   const warnings = violations.filter((v) => v.severity === 'warn').length;
   process.exit(violations.some((v) => v.severity === 'error') || warnings > (args.maxWarnings ?? Infinity) ? 1 : 0);
 } catch (error) {
