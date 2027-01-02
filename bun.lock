@@ -21,7 +21,7 @@
         "@willbooster/args": "1.3.1",
         "@willbooster/oxlint-config": "1.4.9",
         "@willbooster/wb": "26.0.2",
-        "build-ts": "21.0.51",
+        "build-ts": "22.0.2",
         "lefthook": "2.3.3",
         "oxlint": "1.99.0",
         "oxlint-tsgolint": "7.1.2000",
@@ -602,10 +602,6 @@
 
     "@types/web-bluetooth": ["@types/web-bluetooth@0.0.22", "", {}, "sha512-4O7kU0Ut0irZvFyk3EvgDrzFYBQI80Puhkb65I7eV6WTZX4iOo5zoDrEfjDBRB7x5Stz31csoHO4hAjSiRTALw=="],
 
-    "@types/yargs": ["@types/yargs@17.0.35", "", { "dependencies": { "@types/yargs-parser": "*" } }, "sha512-qUHkeCyQFxMXg79wQfTtfndEC+N9ZZg76HJftDJp+qH2tV7Gj4OJi7l+PiWwJ+pWtW8GwSmqsDj/oymhrTWXjg=="],
-
-    "@types/yargs-parser": ["@types/yargs-parser@21.0.3", "", {}, "sha512-I4q9QU9MQv4oEOz4tAHJtNz1cwuLxn2F3xcc2iV5WdqLPpUnj30aUuxt1mAxYTG+oe8CZMV/+6rU4S4gRDzqtQ=="],
-
     "@typescript/ata": ["@typescript/ata@0.9.8", "", { "peerDependencies": { "typescript": ">=4.4.4" } }, "sha512-+M815CeDRJS5H5ciWfhFCKp25nNfF+LFWawWAaBhNlquFb2wS5IIMDI+2bKWN3GuU6mpj+FzySsOD29M4nG8Xg=="],
 
     "@typescript/typescript-aix-ppc64": ["@typescript/typescript-aix-ppc64@7.1.2", "", { "os": "aix", "cpu": "ppc64" }, "sha512-YsNgZa+GznqU44qLeZgixR7cwSCJO9WHuI0bf7CtPV8Z1knfzy5kIU/I+P5b4BLtNNLyz6OAbDHLzCFN+jJLpg=="],
@@ -774,7 +770,7 @@
 
     "@willbooster/shared-lib": ["@willbooster/shared-lib@12.4.4", "", {}, "sha512-UXnQ4jgPq5Nf97IQYzb2FcwqNdfIjVz4PZNGUa4DPfVAKpReMhjbqpfUEY3aCHYpolPWfxaGS67wGxniV3LR4Q=="],
 
-    "@willbooster/shared-lib-node": ["@willbooster/shared-lib-node@13.11.0", "", { "dependencies": { "@types/yargs": "17.0.35", "fast-glob": "3.3.3" } }, "sha512-BFLlL5PfwAODpMDve1vMRS37H/vftqvqDAS4T1Z9eIfokYgN/1dTY43tguK2LgOm2st4afT3Ts+pZXFTy75Fpw=="],
+    "@willbooster/shared-lib-node": ["@willbooster/shared-lib-node@14.0.3", "", { "dependencies": { "fast-glob": "3.3.3" } }, "sha512-EgWEVlzPH4OoQEhrvVUDITdsc+HOayP7gcZWa4I3aCpK0PRTeaUtDDBKhLwRL4hms7xbWNHIkA3/qHq1b1v7aw=="],
 
     "@willbooster/toml": ["@willbooster/toml@1.1.2", "", {}, "sha512-qeC5xhyWqoXzL9D2maed2NMM9pFrLt5MGFqCWmZ1X6mh/eHZGcB0BCAX0C8B++NoB1uK0vCczfGnov2fOQmSiQ=="],
 
@@ -828,7 +824,7 @@
 
     "browserslist": ["browserslist@4.29.6", "", { "dependencies": { "baseline-browser-mapping": "^2.11.37", "caniuse-lite": "^1.0.30001826", "electron-to-chromium": "^1.5.486", "node-releases": "^2.0.64", "update-browserslist-db": "^1.4.0" }, "bin": { "browserslist": "cli.js" } }, "sha512-CmVVIQ3RVc5HxYEc9X84GvxK/C8C1wH8TlKAiO7uTxF8PDwt7r8t9Qk3J9NkMOVzX5O/HbLv3yzxZg9HPrnI9w=="],
 
-    "build-ts": ["build-ts@21.0.51", "", { "dependencies": { "@babel/core": "8.1.9", "@babel/plugin-proposal-decorators": "8.1.7", "@babel/preset-typescript": "8.1.8", "@willbooster/shared-lib-node": "13.11.0", "rolldown": "1.5.1", "signal-exit": "4.1.0", "tsx": "4.23.16", "typescript": "7.1.2", "yargs": "18.2.1" }, "bin": { "build-ts": "bin/index.js" } }, "sha512-jd9ZpaSaTDF9DfYExq6u5cku0bpMS0j64ZuphBYEObJuHyoH/1zIB/BSGl6sKdJPIt3SDBuLPbd0eqKBJzkxDw=="],
+    "build-ts": ["build-ts@22.0.2", "", { "dependencies": { "@babel/core": "8.1.9", "@babel/plugin-proposal-decorators": "8.1.7", "@babel/preset-typescript": "8.1.8", "@willbooster/shared-lib-node": "14.0.3", "rolldown": "1.5.1", "signal-exit": "4.1.0", "tsx": "4.23.16", "typescript": "7.1.2" }, "bin": { "build-ts": "bin/index.js" } }, "sha512-SlBS6oVDQ5LBvhnuyvSXl3LhYjpg0sTSCqKT6b7ii3wGjbnJBxQo3Hzf3sXEjNi+wqVCdFcPhA36ROl7RQxGBA=="],
 
     "bun-types": ["bun-types@1.5.0", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w=="],
 
