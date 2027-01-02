@@ -80,6 +80,6 @@
   "overrides": {
     "@semantic-release/npm": "npm:@willbooster/wb@26.0.2",
     "dompurify": "3.5.2",
-    "image-size": "2.0.3"
+    "image-size": "2.4.0"
   }
 }
