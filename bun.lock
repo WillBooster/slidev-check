@@ -5,7 +5,7 @@
     "": {
       "name": "slidev-check",
       "dependencies": {
-        "@willbooster/shared-lib": "12.4.4",
+        "@willbooster/shared-lib": "12.4.5",
         "pathe": "2.0.3",
         "picocolors": "1.1.1",
         "zod": "4.6.7",
@@ -772,7 +772,7 @@
 
     "@willbooster/oxlint-config": ["@willbooster/oxlint-config@1.4.9", "", { "peerDependencies": { "oxlint": ">=1.60.0", "oxlint-tsgolint": ">=0.18.1" } }, "sha512-xqWuKdEzT4LqYc+WiK7g6sLGjvRj1iAb6CtYW1AA2qa6U1Sfa0rRFoSCJ7bBbrMxG+wS8IgKTJkz/FY/RrW1Iw=="],
 
-    "@willbooster/shared-lib": ["@willbooster/shared-lib@12.4.4", "", {}, "sha512-UXnQ4jgPq5Nf97IQYzb2FcwqNdfIjVz4PZNGUa4DPfVAKpReMhjbqpfUEY3aCHYpolPWfxaGS67wGxniV3LR4Q=="],
+    "@willbooster/shared-lib": ["@willbooster/shared-lib@12.4.5", "", {}, "sha512-4kQJ2fp4jbQM3hB71OAZnUZuVyirMH4eey26JxM68fvUsijdxp3tbmlf9prE3E9/NuXswy9qYDwztwnQjC4L8w=="],
 
     "@willbooster/shared-lib-node": ["@willbooster/shared-lib-node@13.11.0", "", { "dependencies": { "@types/yargs": "17.0.35", "fast-glob": "3.3.3" } }, "sha512-BFLlL5PfwAODpMDve1vMRS37H/vftqvqDAS4T1Z9eIfokYgN/1dTY43tguK2LgOm2st4afT3Ts+pZXFTy75Fpw=="],
 
